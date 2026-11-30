@@ -168,23 +168,6 @@ export default function SalatPage() {
               ))}
             </ol>
           </nav>
-
-          <div className={`${ui.card} ${ui.cardPad} ${styles.tip}`}>
-            <h2 className={ui.cardTitle}>
-              <Icon name="water" size={18} /> Antes de rezar
-            </h2>
-            <p>
-              Asegúrate de estar en estado de pureza (wuḍūʾ), con el cuerpo, la
-              ropa y el lugar limpios, orientado hacia la qibla y con la
-              intención (niyya) en el corazón.
-            </p>
-            <Link href="#pureza" className={ui.sectionLink}>
-              La pureza ritual <Icon name="arrow" size={16} />
-            </Link>
-            <Link href="/#horarios" className={ui.sectionLink}>
-              Horarios de hoy <Icon name="arrow" size={16} />
-            </Link>
-          </div>
         </aside>
       </div>
     </>
