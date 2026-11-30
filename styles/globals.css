@@ -47,7 +47,7 @@
   color-scheme: light;
 }
 
-/* Tema oscuro: del ʿišāʾ al fin del fajr (lo pone lib/tema-rezo.js) */
+/* Tema oscuro: de la ʿatama al fin del fajr (lo pone lib/tema-rezo.js) */
 :root[data-tema="oscuro"] {
   --papel: #0b1224;
   --papel-2: #0f1830;

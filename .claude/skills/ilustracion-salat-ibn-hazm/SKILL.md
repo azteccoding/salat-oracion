@@ -82,7 +82,7 @@ Cierra con un veredicto global: **aprobada**, **aprobada con observaciones** o *
    python .claude/skills/ilustracion-salat-ibn-hazm/scripts/preparar_figura.py original.png public/img/salat/<paso>-<narrador>-<vista>.webp <carpeta-de-previas>
    ```
 
-   Revisa la vista previa `-oscuro.png`: el sitio pasa a tema oscuro desde el maġrib, así que no deben quedar halos blancos.
+   Revisa la vista previa `-oscuro.png`: el sitio pasa a tema oscuro desde el magrib, así que no deben quedar halos blancos.
 2. Agrégala en `data/steps.js`, en `versiones[].imagenes` (`src`, `vista`, `width`, `height` con las medidas reales del webp), o como versión única si el texto da una sola forma.
 3. Los textos de la página (altura, narrador, cita, fuente) se copian del PDF, sin redactar nada nuevo.
 4. Abre `http://localhost:3000/salat#paso-N` para que Jorge lo revise. No hagas commit hasta que Jorge dé su visto bueno, y no pongas atribución a Claude.

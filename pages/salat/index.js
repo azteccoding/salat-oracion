@@ -96,11 +96,11 @@ export default function SalatPage() {
             <ul>
               <li>
                 En voz alta: las dos rakʿas del ṣubḥ, las dos primeras del
-                maġrib y del ʿišāʾ, y las del ŷumuʿa.
+                magrib y de la ʿatama, y las del ŷumuʿa.
               </li>
               <li>
-                En voz baja: todo el ẓuhr, todo el ʿaṣr, la tercera del maġrib y
-                las dos últimas del ʿišāʾ.
+                En voz baja: todo el ẓuhr, todo el ʿaṣr, la tercera del magrib y
+                las dos últimas de la ʿatama.
               </li>
               <li>
                 Esto es lo recomendado para el imam y para quien reza solo: si

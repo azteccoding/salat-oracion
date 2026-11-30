@@ -13,7 +13,7 @@ const Layout = ({ children }) => (
     <SiteFooter />
     {/* Botón flotante de la juṭba: en todas las páginas, solo los viernes (hora de México) */}
     <BotonJutba />
-    {/* Tema claro del fin del fajr (šurūq) al ʿišāʾ; oscuro el resto de la noche */}
+    {/* Tema claro del fin del fajr (šurūq) a la ʿatama; oscuro el resto de la noche */}
     <TemaSegunRezo />
   </>
 );

@@ -6,12 +6,12 @@ import styles from "@/styles/site/Home.module.css";
 // Recuadro con los horarios del día para la ciudad del visitante. Si no comparte
 // su ubicación o no se puede consultar, muestra los del centro de la CDMX.
 const TIEMPOS = [
-  ["fajr", "Faŷr"],
+  ["fajr", "Ṣubḥ"],
   ["amanecer", "Salida del sol"],
   ["dhuhr", "Ẓuhr"],
   ["asr", "ʿAṣr"],
   ["maghrib", "Magrib"],
-  ["isha", "ʿIšāʾ"],
+  ["isha", "ʿAtama"],
 ];
 
 const CDMX = { ciudad: "Ciudad de México", lat: 19.4326, lng: -99.1332, zona: "America/Mexico_City" };
@@ -60,25 +60,73 @@ const PrayerTimes = () => {
   const listo = useSyncExternalStore(sinCambios, () => true, () => false);
 
   useEffect(() => {
-    if (!navigator.geolocation) return undefined;
-
     const control = new AbortController();
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords: { latitude: lat, longitude: lng } }) => {
-        const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        // El tema claro/oscuro usa el mismo lugar, redondeado a unos 1 km.
-        try {
-          const redondo = (x) => Math.round(x * 100) / 100;
-          localStorage.setItem(CLAVE_LUGAR, JSON.stringify({ lat: redondo(lat), lng: redondo(lng), zona }));
-          aplicarTema();
-        } catch {}
-        const ciudad = await buscarCiudad(lat, lng, control.signal).catch(() => null);
-        if (!control.signal.aborted) setLugar({ ciudad: ciudad || "Tu ubicación", lat, lng, zona });
-      },
-      () => {},
-      { timeout: 8000, maximumAge: 60 * 60 * 1000 },
-    );
-    return () => control.abort();
+    let obtenido = false;
+    let reintentos = 0;
+
+    // Mientras no haya permiso de ubicación (o si lo rechaza), una ubicación
+    // aproximada por IP que da el propio servidor. Si falla, se queda la CDMX.
+    fetch("/api/ubicacion", { signal: control.signal })
+      .then((r) => (r.status === 200 ? r.json() : null))
+      .then((aprox) => {
+        if (!aprox || obtenido || control.signal.aborted) return;
+        setLugar({
+          ciudad: aprox.ciudad ? `${aprox.ciudad} (aprox.)` : "Ubicación aproximada",
+          lat: aprox.lat,
+          lng: aprox.lng,
+          zona: aprox.zona || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+      })
+      .catch(() => {});
+
+    if (!navigator.geolocation) return () => control.abort();
+
+    const exito = async ({ coords: { latitude: lat, longitude: lng } }) => {
+      if (control.signal.aborted) return;
+      obtenido = true;
+      const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      // El tema claro/oscuro usa el mismo lugar, redondeado a unos 1 km.
+      try {
+        const redondo = (x) => Math.round(x * 100) / 100;
+        localStorage.setItem(CLAVE_LUGAR, JSON.stringify({ lat: redondo(lat), lng: redondo(lng), zona }));
+        aplicarTema();
+      } catch {}
+      const ciudad = await buscarCiudad(lat, lng, control.signal).catch(() => null);
+      if (!control.signal.aborted) setLugar({ ciudad: ciudad || "Tu ubicación", lat, lng, zona });
+    };
+
+    // Algunos navegadores cuentan el «timeout» desde que sale el aviso de
+    // permiso: si el visitante tarda en aceptarlo, la consulta vence. Por eso
+    // se reintenta (pocas veces) al vencer o al cambiar el permiso a «permitido».
+    const pedir = () => {
+      if (obtenido || control.signal.aborted || reintentos > 3) return;
+      reintentos += 1;
+      navigator.geolocation.getCurrentPosition(
+        exito,
+        (error) => {
+          if (error.code === error.TIMEOUT) pedir();
+        },
+        { timeout: 15000, maximumAge: 60 * 60 * 1000 },
+      );
+    };
+    pedir();
+
+    let permiso = null;
+    navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((estado) => {
+        if (control.signal.aborted) return;
+        permiso = estado;
+        estado.onchange = () => {
+          if (estado.state === "granted") pedir();
+        };
+      })
+      .catch(() => {});
+
+    return () => {
+      control.abort();
+      if (permiso) permiso.onchange = null;
+    };
   }, []);
 
   const tiempos = listo ? calcularHorarios(lugar) : null;

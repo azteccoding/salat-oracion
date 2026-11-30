@@ -309,7 +309,7 @@ export const steps = [
     title: "Tercera y cuarta rakʿa",
     description: "Si la oración las tiene",
     instruction:
-      "El ṣubḥ tiene 2 rakʿas; el maġrib, 3; el ẓuhr, el ʿaṣr y el ʿišāʾ, 4. Si tu oración tiene más de dos, levántate diciendo «Allāhu akbar» y reza las que faltan como en los pasos 5 al 14.",
+      "El ṣubḥ tiene 2 rakʿas; el magrib, 3; el ẓuhr, el ʿaṣr y la ʿatama, 4. Si tu oración tiene más de dos, levántate diciendo «Allāhu akbar» y reza las que faltan como en los pasos 5 al 14.",
     tripleText: [],
   },
   {
