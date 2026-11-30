@@ -8,6 +8,8 @@
 //    instruction: la explicación del paso
 //    tripleText:  [árabe, transliteración, español] si hay algo que recitar;
 //                 déjalo como [] si el paso no lleva recitación
+//    versiones:   (opcional) las formas transmitidas de un gesto, cada una
+//                 con su narrador, cita, fuente e ilustraciones
 // =====================================================================
 
 export const steps = [
@@ -26,6 +28,48 @@ export const steps = [
     instruction:
       "Di «Allāhu akbar» alzando las manos hasta la altura de las orejas o de los hombros. Alzar las manos en este primer takbīr es obligatorio: sin ello la oración no vale.",
     tripleText: ["اللَّهُ أَكْبَرُ", "Allāhu akbaru", "Allah es el más grande"],
+    versiones: [
+      {
+        altura: "Hasta frente a las orejas",
+        narrador: "Mālik b. al-Ḥuwayriṯ",
+        cita: "«Cuando hacía takbīr alzaba las manos hasta ponerlas frente a sus orejas.»",
+        fuente: "Muslim 391b",
+        imagenes: [
+          {
+            src: "/img/salat/takbir-malik-frente.webp",
+            vista: "De frente",
+            width: 257,
+            height: 720,
+          },
+          {
+            src: "/img/salat/takbir-malik-perfil.webp",
+            vista: "De perfil",
+            width: 176,
+            height: 720,
+          },
+        ],
+      },
+      {
+        altura: "Hasta frente a los hombros",
+        narrador: "Ibn ʿUmar",
+        cita: "«Alzaba las manos hasta ponerlas frente a sus hombros.»",
+        fuente: "al-Bujārī 735, 736 · Muslim 390a",
+        imagenes: [
+          {
+            src: "/img/salat/takbir-ibn-umar-frente.webp",
+            vista: "De frente",
+            width: 287,
+            height: 720,
+          },
+          {
+            src: "/img/salat/takbir-ibn-umar-perfil.webp",
+            vista: "De perfil",
+            width: 178,
+            height: 720,
+          },
+        ],
+      },
+    ],
   },
   {
     name: "paso-3",
@@ -34,6 +78,13 @@ export const steps = [
     instruction:
       "Durante todo el tiempo que estés de pie, pon tu mano derecha sobre la muñeca de la izquierda. Ibn Ḥazm no fija la altura: no dice si van sobre el pecho o bajo el ombligo. Ibn Arabí dice que se pueden dejar colgando a los lados o sujetarlas frente al cuerpo: ambas opciones son válidas.",
     tripleText: [],
+    figura: {
+      src: "/img/salat/manos-frente.webp?v=4",
+      width: 240,
+      height: 748,
+      alt: "Figura de pie, de frente, con la mano derecha sobre la muñeca izquierda",
+      fuente: "Muḥallá m.448",
+    },
   },
   {
     name: "paso-4",
@@ -97,6 +148,13 @@ export const steps = [
     description: "Obligatorio",
     instruction:
       "Di «Allāhu akbar» e inclínate con las manos sobre las rodillas, la espalda recta y la cabeza a la altura de la espalda. Quédate quieto hasta que todo tu cuerpo se asiente y di:",
+    figura: {
+      src: "/img/salat/ruku-perfil.webp",
+      width: 347,
+      height: 503,
+      alt: "Figura de perfil en la inclinación, con la espalda recta y las manos sobre las rodillas",
+      fuente: "Abū Dāwūd 855 · al-Tirmiḏī 265",
+    },
     tripleText: [
       "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
       "Subḥāna rabbiya l-ʿaẓīmi",
@@ -114,6 +172,26 @@ export const steps = [
       "Samiʿa llāhu li-man ḥamidahu — Rabbanā wa-laka l-ḥamdu",
       "Allah escucha a quien Le alaba — Señor nuestro, a Ti la alabanza",
     ],
+    fuente: "Abū Dāwūd 857-8, 860 · al-Nasāʾī 1136",
+    // Figuras en orden cronológico (1 → 2)
+    secuencia: {
+      figuras: [
+        {
+          src: "/img/salat/takbir-ibn-umar-frente.webp",
+          width: 287,
+          height: 720,
+          etiqueta: "Al subir del rukūʿ",
+          alt: "Figura de frente con las manos alzadas a la altura de los hombros",
+        },
+        {
+          src: "/img/salat/manos-frente.webp?v=4",
+          width: 240,
+          height: 748,
+          etiqueta: "Ya de pie",
+          alt: "Figura de pie, de frente, con la mano derecha sobre la muñeca izquierda",
+        },
+      ],
+    },
   },
   {
     name: "paso-11",
@@ -134,6 +212,13 @@ export const steps = [
       "Subḥāna rabbiya l-aʿlá",
       "Glorificado sea mi Señor, el Altísimo",
     ],
+    figura: {
+      src: "/img/salat/suyud-perfil.webp",
+      width: 674,
+      height: 340,
+      alt: "Figura de perfil en la postración, con la frente en el suelo entre las palmas",
+    },
+    fuente: "Abū Dāwūd 723 y Muslim 401",
   },
   {
     name: "paso-13",
@@ -142,6 +227,30 @@ export const steps = [
     instruction:
       "Di «Allāhu akbar» y siéntate sobre tu pie izquierdo extendido, con el derecho erguido sobre los dedos. Quédate quieto un momento.",
     tripleText: [],
+    vistas: [
+      {
+        src: "/img/salat/sentada-perfil-der.webp",
+        width: 327,
+        height: 598,
+        etiqueta: "Desde la derecha",
+        alt: "Figura sentada sobre el pie izquierdo, vista desde la derecha, con el pie derecho erguido detrás",
+      },
+      {
+        src: "/img/salat/sentada-perfil-izq.webp",
+        width: 340,
+        height: 602,
+        etiqueta: "Desde la izquierda",
+        alt: "Figura sentada sobre el pie izquierdo tendido, vista desde la izquierda",
+      },
+      {
+        src: "/img/salat/sentada-atras.webp",
+        width: 302,
+        height: 609,
+        etiqueta: "Desde atrás",
+        alt: "Figura sentada vista desde atrás: el pie izquierdo tendido y el derecho erguido",
+      },
+    ],
+    fuente: "Abū Dāwūd 730 · Muslim 498",
   },
   {
     name: "paso-14",
@@ -222,5 +331,12 @@ export const steps = [
       "Al-salāmu ʿalaykum wa-raḥmatu llāhi",
       "La paz sea con ustedes y la misericordia de Allah",
     ],
+    figura: {
+      src: "/img/salat/salam-derecha.webp",
+      width: 328,
+      height: 605,
+      alt: "Figura sentada vista desde atrás, con la cabeza girada a la derecha para el primer salām",
+    },
+    fuente: "al-Nasāʾī 1324, 1325 · al-Tirmiḏī 295 · Abū Dāwūd 996",
   },
 ];

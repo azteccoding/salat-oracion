@@ -132,6 +132,139 @@
   margin: 0;
 }
 
+/* ---------- Versiones de un gesto (p. ej. el takbīr) ---------- */
+.versiones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.version {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: var(--radio-sm);
+  background: var(--azul-50);
+  border: 1px solid var(--borde-suave);
+}
+
+.stepFuente {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--tenue);
+}
+
+.secuencia {
+  margin-top: 18px;
+}
+
+.secuenciaPasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.secuenciaPaso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secuenciaFlecha {
+  align-self: center;
+  font-size: 28px;
+  color: var(--dorado);
+  padding: 0 6px;
+}
+
+.secuenciaNum {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--azul-700);
+  color: #fff;
+  font-size: 11px;
+}
+
+.figuraUnica {
+  align-items: center;
+  max-width: 360px;
+  margin: 18px auto 0;
+  text-align: center;
+}
+
+.versionNarrador {
+  font-family: var(--f-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tinta);
+  margin: 0 0 12px;
+}
+
+.versionImagenes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.versionImagen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.versionImagen img {
+  display: block;
+  width: auto;
+  height: 220px;
+  max-width: 100%;
+  /* nunca deformar: si falta ancho, se reduce dentro de su caja */
+  object-fit: contain;
+}
+
+.versionImagen span {
+  font-size: 12px;
+  color: var(--tenue);
+}
+
+.versionPendiente {
+  display: grid;
+  place-items: center;
+  height: 244px;
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-sm);
+  font-size: 14px;
+  color: var(--tenue);
+}
+
+.versionCita {
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.versionCita p {
+  font-family: var(--f-serif);
+  font-size: 16px;
+  color: var(--tinta);
+  margin: 0 0 4px;
+}
+
+.versionCita cite {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--tenue);
+}
+
 .index {
   list-style: none;
   margin: 0;
@@ -318,6 +451,19 @@
 }
 
 @media (max-width: 560px) {
+  /* figuras: en lista, una debajo de otra */
+  .versionImagenes,
+  .secuenciaPasos {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .secuenciaPaso {
+    flex-direction: column;
+  }
+  .secuenciaFlecha {
+    transform: rotate(90deg);
+  }
   .steps::before {
     left: 17px;
   }
