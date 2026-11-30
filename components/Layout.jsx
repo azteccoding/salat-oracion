@@ -1,6 +1,7 @@
 import BotonJutba from "./BotonJutba";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import RegistroVisita from "./RegistroVisita";
 import TemaSegunRezo from "./TemaSegunRezo";
 
 const Layout = ({ children }) => (
@@ -15,6 +16,8 @@ const Layout = ({ children }) => (
     <BotonJutba />
     {/* Tema claro del fin del fajr (šurūq) a la ʿatama; oscuro el resto de la noche */}
     <TemaSegunRezo />
+    {/* Cuenta la página vista (colección "stats"); no hace esperar a nadie */}
+    <RegistroVisita />
   </>
 );
 
