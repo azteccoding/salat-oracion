@@ -36,6 +36,7 @@ const paginas = ({ fataawa = [], noticias = [] }) => {
       oculta: tienePendientes(o),
     })),
     { ruta: "/noticias", prioridad: "0.8", frecuencia: "daily" },
+    { ruta: "/documental-naza", prioridad: "0.7", frecuencia: "monthly" },
     ...noticias
       .filter((n) => !tienePendientes(n))
       .map((n) => ({ ruta: `/noticias/${n.slug}`, prioridad: "0.6", frecuencia: "yearly", fecha: n.date })),
