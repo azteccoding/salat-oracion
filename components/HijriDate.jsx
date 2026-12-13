@@ -5,20 +5,37 @@ import m from "@/styles/site/HijriDate.module.css";
 // para que siempre correspondan al día del visitante.
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+// Own month names: some browsers lack Spanish names for the Islamic calendar
+// and fall back to Gregorian ones ("julio", "a.C.")
+const HIJRI_MONTHS = [
+  "al-Muḥarramu", "Ṣafaru", "Rabīʿu l-awwalu", "Rabīʿu l-ājiru",
+  "Ŷumādā l-ūlá", "Ŷumādā l-ājiratu", "Raŷabu", "Šaʿbānu",
+  "Ramaḍānu", "Šawwālu", "Ḏū l-Qaʿdati", "Ḏū l-Ḥiŷŷati",
+];
+
+const formatHijri = (date) => {
+  try {
+    // Request numbers only, which don't depend on translated locale data
+    const formatter = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+    });
+    // Hide the date rather than show a wrong one if the calendar is unsupported
+    if (formatter.resolvedOptions().calendar !== "islamic-umalqura") return "";
+
+    const parts = formatter.formatToParts(date);
+    const get = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
+
+    return `${get("day")} de ${HIJRI_MONTHS[get("month") - 1]} de ${get("year")} H`;
+  } catch {
+    return "";
+  }
+};
+
 const readDates = () => {
   const now = new Date();
-  let hijri = "";
-  try {
-    hijri = new Intl.DateTimeFormat("es-MX-u-ca-islamic-umalqura", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    })
-      .format(now)
-      .replace(/\s*AH$/, " H");
-  } catch {
-    hijri = "";
-  }
+  const hijri = formatHijri(now);
   const gregorian = cap(
     new Intl.DateTimeFormat("es-MX", {
       weekday: "long",
