@@ -8,9 +8,9 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 // Own month names: some browsers lack Spanish names for the Islamic calendar
 // and fall back to Gregorian ones ("julio", "a.C.")
 const HIJRI_MONTHS = [
-  "al-Muḥarramu", "Ṣafaru", "Rabīʿu l-awwalu", "Rabīʿu l-ājiru",
-  "Ŷumādā l-ūlá", "Ŷumādā l-ājiratu", "Raŷabu", "Šaʿbānu",
-  "Ramaḍānu", "Šawwālu", "Ḏū l-Qaʿdati", "Ḏū l-Ḥiŷŷati",
+  "al-Muḥarram", "Ṣafar", "Rabīʿu l-awwal", "Rabīʿu l-ājir",
+  "Ŷumādā l-ūlá", "Ŷumādā l-ājira", "Raŷab", "Šaʿbān",
+  "Ramaḍān", "Šawwāl", "Ḏū l-Qaʿda", "Ḏū l-Ḥiŷŷa",
 ];
 
 const formatHijri = (date) => {
