@@ -1,67 +1,52 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { calcularHorarios } from "@/lib/horarios-rezo";
+import { formatHijri } from "@/lib/hijri-date";
 import m from "@/styles/site/HijriDate.module.css";
+import { CLAVE_LUGAR } from "@/lib/tema-rezo";
 
 // Hijri (Umm al-Qura) and Gregorian dates, computed in the browser.
 // The Hijri day starts at maghrib; the Gregorian one, at midnight.
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-// The community is in Mexico: don't rely on the browser's time zone
-const TIME_ZONE = "America/Mexico_City";
-// Mexico City, used to compute maghrib
-const LOCATION = { lat: 19.4326, lng: -99.1332, zona: TIME_ZONE };
+// Used until the visitor shares their location
+const DEFAULT_PLACE = { lat: 19.4326, lng: -99.1332, zona: "America/Mexico_City" };
 
-// Own month names: some browsers lack Spanish names for the Islamic calendar
-// and fall back to Gregorian ones ("julio", "a.C.")
-// sin desinencias (Ramaḍān en vez de Ramaḍānu):
-const HIJRI_MONTHS = [
-  "al-Muḥarram", "Ṣafar", "Rabīʿu l-awwal", "Rabīʿu l-ājir",
-  "Ŷumādā l-ūlá", "Ŷumādā l-ājira", "Raŷab", "Šaʿbān",
-  "Ramaḍān", "Šawwāl", "Ḏū l-Qaʿda", "Ḏū l-Ḥiŷŷa",
-];
+// Approximate location by IP, used while the visitor hasn't shared theirs
+let approxPlace = null;
+let approxRequest;
 
-const getParts = (date, locale, timeZone) => {
-  const formatter = new Intl.DateTimeFormat(locale, {
-    timeZone,
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-  });
-  const parts = formatter.formatToParts(date);
-  const get = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
-  return {
-    calendar: formatter.resolvedOptions().calendar,
-    day: get("day"),
-    month: get("month"),
-    year: get("year"),
-  };
+const loadApproxPlace = () => {
+  approxRequest ??= fetch("/api/ubicacion")
+    .then((r) => (r.status === 200 ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+      approxPlace = {
+        lat: data.lat,
+        lng: data.lng,
+        zona: data.zona || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      };
+    })
+    .catch(() => {});
+  return approxRequest;
 };
 
-const formatHijri = (now) => {
+// PrayerTimes saves the visitor's location once they allow it
+const getPlace = () => {
   try {
-    const civil = getParts(now, "en-US", TIME_ZONE);
-    const { maghrib } = calcularHorarios({ ...LOCATION, ahora: now });
-    const offset = maghrib && now >= maghrib ? 1 : 0;
-    // Noon UTC keeps the shifted date away from any day boundary
-    const target = new Date(
-      Date.UTC(civil.year, civil.month - 1, civil.day + offset, 12),
-    );
-    const hijri = getParts(target, "en-US-u-ca-islamic-umalqura", "UTC");
-    // Hide the date rather than show a wrong one if the calendar is unsupported
-    if (hijri.calendar !== "islamic-umalqura") return "";
-
-    return `${hijri.day} de ${HIJRI_MONTHS[hijri.month - 1]} de ${hijri.year} H`;
-  } catch {
-    return "";
-  }
+    const saved = JSON.parse(localStorage.getItem(CLAVE_LUGAR));
+    if (saved?.zona && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
+      return saved;
+    }
+  } catch {}
+  return approxPlace ?? DEFAULT_PLACE;
 };
 
 const readDates = () => {
   const now = new Date();
-  const hijri = formatHijri(now);
+  const place = getPlace();
+  const hijri = formatHijri(now, place);
   const gregorian = cap(
     new Intl.DateTimeFormat("es-MX", {
-      timeZone: TIME_ZONE,
+      timeZone: place.zona,
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -71,10 +56,15 @@ const readDates = () => {
   return `${hijri}|${gregorian}`;
 };
 
-// Check every minute so an open page changes date at maghrib
+// Refresh every minute (maghrib) and as soon as the location is saved
 const subscribe = (onChange) => {
+  loadApproxPlace().then(onChange);
   const id = window.setInterval(onChange, 60 * 1000);
-  return () => window.clearInterval(id);
+  window.addEventListener("place-change", onChange);
+  return () => {
+    window.clearInterval(id);
+    window.removeEventListener("place-change", onChange);
+  };
 };
 
 // Velocidad constante del letrero, en píxeles por segundo, en cualquier pantalla

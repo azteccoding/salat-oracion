@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { calcularHorarios } from "@/lib/horarios-rezo";
 import { CLAVE_LUGAR, aplicarTema } from "@/lib/tema-rezo";
 import styles from "@/styles/site/Home.module.css";
+import { formatHijri } from "@/lib/hijri-date";
 
 // Recuadro con los horarios del día para la ciudad del visitante. Si no comparte
 // su ubicación o no se puede consultar, muestra los del centro de la CDMX.
@@ -26,20 +27,6 @@ const aHora = (fecha, zona) => {
   return `${h % 12 || 12}:${p.minute} ${h < 12 ? "a. m." : "p. m."}`;
 };
 
-const fechaHijri = (zona) => {
-  try {
-    return new Intl.DateTimeFormat("es-MX-u-ca-islamic-umalqura", {
-      timeZone: zona,
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    })
-      .format(new Date())
-      .replace(/\s*AH$/, " H");
-  } catch {
-    return "";
-  }
-};
 
 // Nombre de la ciudad. Solo se envían las coordenadas redondeadas a unos 1 km.
 const buscarCiudad = async (lat, lng, signal) => {
@@ -54,10 +41,17 @@ const buscarCiudad = async (lat, lng, signal) => {
 
 const sinCambios = () => () => {};
 
+const everyMinute = (onChange) => {
+  const id = window.setInterval(onChange, 60 * 1000);
+  return () => window.clearInterval(id);
+};
+
 const PrayerTimes = () => {
   const [lugar, setLugar] = useState(CDMX);
   // Las horas dependen del día del visitante: se pintan ya en el navegador.
   const listo = useSyncExternalStore(sinCambios, () => true, () => false);
+
+    const hijri = useSyncExternalStore(everyMinute, () => formatHijri(new Date(), lugar), () => "\u00a0");
 
   useEffect(() => {
     const control = new AbortController();
@@ -90,6 +84,7 @@ const PrayerTimes = () => {
         const redondo = (x) => Math.round(x * 100) / 100;
         localStorage.setItem(CLAVE_LUGAR, JSON.stringify({ lat: redondo(lat), lng: redondo(lng), zona }));
         aplicarTema();
+        window.dispatchEvent(new Event("place-change"));
       } catch {}
       const ciudad = await buscarCiudad(lat, lng, control.signal).catch(() => null);
       if (!control.signal.aborted) setLugar({ ciudad: ciudad || "Tu ubicación", lat, lng, zona });
@@ -135,7 +130,7 @@ const PrayerTimes = () => {
     <div className={styles.horarios}>
       <div className={`${styles.horariosCuadro} ${styles.horariosLugar}`}>
         <p className={styles.horariosCiudad}>{lugar.ciudad}</p>
-        <p className={styles.horariosFecha}>{listo ? fechaHijri(lugar.zona) : " "}</p>
+        <p className={styles.horariosFecha}>{hijri}</p>
       </div>
       <dl className={styles.horariosCuadro}>
         {TIEMPOS.map(([clave, nombre]) => (
