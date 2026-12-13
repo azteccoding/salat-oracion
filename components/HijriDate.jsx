@@ -1,33 +1,56 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { calcularHorarios } from "@/lib/horarios-rezo";
 import m from "@/styles/site/HijriDate.module.css";
 
-// Fecha hiŷrī (calendario Umm al-Qurà) y gregoriana, calculadas en el navegador
-// para que siempre correspondan al día del visitante.
+// Hijri (Umm al-Qura) and Gregorian dates, computed in the browser.
+// The Hijri day starts at maghrib; the Gregorian one, at midnight.
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// The community is in Mexico: don't rely on the browser's time zone
+const TIME_ZONE = "America/Mexico_City";
+// Mexico City, used to compute maghrib
+const LOCATION = { lat: 19.4326, lng: -99.1332, zona: TIME_ZONE };
 
 // Own month names: some browsers lack Spanish names for the Islamic calendar
 // and fall back to Gregorian ones ("julio", "a.C.")
+// sin desinencias (Ramaḍān en vez de Ramaḍānu):
 const HIJRI_MONTHS = [
   "al-Muḥarram", "Ṣafar", "Rabīʿu l-awwal", "Rabīʿu l-ājir",
   "Ŷumādā l-ūlá", "Ŷumādā l-ājira", "Raŷab", "Šaʿbān",
   "Ramaḍān", "Šawwāl", "Ḏū l-Qaʿda", "Ḏū l-Ḥiŷŷa",
 ];
 
-const formatHijri = (date) => {
+const getParts = (date, locale, timeZone) => {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  });
+  const parts = formatter.formatToParts(date);
+  const get = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
+  return {
+    calendar: formatter.resolvedOptions().calendar,
+    day: get("day"),
+    month: get("month"),
+    year: get("year"),
+  };
+};
+
+const formatHijri = (now) => {
   try {
-    // Request numbers only, which don't depend on translated locale data
-    const formatter = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
-      day: "numeric",
-      month: "numeric",
-      year: "numeric",
-    });
+    const civil = getParts(now, "en-US", TIME_ZONE);
+    const { maghrib } = calcularHorarios({ ...LOCATION, ahora: now });
+    const offset = maghrib && now >= maghrib ? 1 : 0;
+    // Noon UTC keeps the shifted date away from any day boundary
+    const target = new Date(
+      Date.UTC(civil.year, civil.month - 1, civil.day + offset, 12),
+    );
+    const hijri = getParts(target, "en-US-u-ca-islamic-umalqura", "UTC");
     // Hide the date rather than show a wrong one if the calendar is unsupported
-    if (formatter.resolvedOptions().calendar !== "islamic-umalqura") return "";
+    if (hijri.calendar !== "islamic-umalqura") return "";
 
-    const parts = formatter.formatToParts(date);
-    const get = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
-
-    return `${get("day")} de ${HIJRI_MONTHS[get("month") - 1]} de ${get("year")} H`;
+    return `${hijri.day} de ${HIJRI_MONTHS[hijri.month - 1]} de ${hijri.year} H`;
   } catch {
     return "";
   }
@@ -38,6 +61,7 @@ const readDates = () => {
   const hijri = formatHijri(now);
   const gregorian = cap(
     new Intl.DateTimeFormat("es-MX", {
+      timeZone: TIME_ZONE,
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -47,7 +71,11 @@ const readDates = () => {
   return `${hijri}|${gregorian}`;
 };
 
-const subscribe = () => () => {};
+// Check every minute so an open page changes date at maghrib
+const subscribe = (onChange) => {
+  const id = window.setInterval(onChange, 60 * 1000);
+  return () => window.clearInterval(id);
+};
 
 // Velocidad constante del letrero, en píxeles por segundo, en cualquier pantalla
 const VELOCIDAD = 45;
