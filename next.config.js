@@ -14,6 +14,9 @@ const nextConfig = {
       { source: "/pdf/La_musica_es_licita_Ibn_Hazm_cuestion_1566_firma.pdf", destination: "/pdf/La_musica_es_licita_de_acuerdo_al_Coran_y_la_Sunna.pdf", permanent: true },
     ];
   },
+  images: {
+    unoptimized: true, // images come from /api/noticias/imagen (MongoDB); Vercel optimizer quota exceeded
+  },
 }
 
 module.exports = nextConfig
