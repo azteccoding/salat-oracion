@@ -31,6 +31,7 @@ const SiteHeader = () => {
   // El menú móvil queda abierto solo en la ruta donde se abrió: al navegar se cierra solo.
   // `closing` mantiene el panel visible mientras corre la animación de salida.
   const [menu, setMenu] = useState({ at: null, closing: false });
+  const [dismissedGroup, setDismissedGroup] = useState(null);
   const open = menu.at === asPath;
   const closing = open && menu.closing;
 
@@ -91,7 +92,16 @@ const SiteHeader = () => {
           <nav className={styles.nav} aria-label="Principal">
             {NAV_LINKS.map((l) =>
               l.children ? (
-                <div key={l.href} className={styles.grupo}>
+                <div
+                  key={l.href}
+                  className={styles.grupo}
+                  data-dismissed={dismissedGroup === l.href || undefined}
+                  onMouseEnter={() => setDismissedGroup(null)}
+                  onFocus={() => setDismissedGroup(null)}
+                  onClick={(event) => {
+                    if (event.target.closest("a")) setDismissedGroup(l.href);
+                  }}
+                >
                   <Link
                     href={l.href}
                     className={isActive(pathname, l.href, l.children) ? styles.activo : undefined}

@@ -144,8 +144,7 @@
   transition: transform 0.15s;
 }
 
-.grupo:hover > a svg,
-.grupo:focus-within > a svg {
+.grupo:not([data-dismissed]):is(:hover, :focus-within) > a svg {
   transform: rotate(180deg);
 }
 
@@ -176,11 +175,15 @@
   height: 16px;
 }
 
-.grupo:hover .submenu,
-.grupo:focus-within .submenu {
+.grupo:not([data-dismissed]):is(:hover, :focus-within) .submenu {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
+}
+
+.grupo[data-dismissed] .submenu {
+  pointer-events: none;
+  transition: none;
 }
 
 .nav .submenu a {
