@@ -164,7 +164,10 @@ async function makeCard({ file, title, label, subtitle, colors = palette.Atlas, 
   manifest[file] = hash;
   if (cached && previous[file] === hash && existsSync(join(out, file))) return;
   const hasArt = Boolean(art || book || montage.length);
-  const [dark, light] = colors;
+  const [dark, light] = colors.map((hex, i) => hex.replace(/[a-f0-9]{2}/gi, pair => {
+    const value = parseInt(pair, 16);
+    return Math.round(i ? value + (255 - value) * 0.09 : value * 0.8).toString(16).padStart(2, '0');
+  }));
   const subtitleWidth = hasArt ? 590 : 1060;
   let subtitleLines = wrap(subtitle, subtitleWidth, 30);
   const subtitleParts = subtitle.split(' · ');
@@ -174,7 +177,7 @@ async function makeCard({ file, title, label, subtitle, colors = palette.Atlas, 
   const subtitleY = subtitleLines.length > 1 ? 562 : 577;
   const background = svg(`<defs><linearGradient id="bg" x1="0" x2="1" y1="1" y2="0"><stop stop-color="${dark}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs>
     <rect width="1200" height="630" fill="url(#bg)"/>
-    <g fill="none" stroke="#e6c77a" opacity=".14"><polygon points="${star(1055, 280, 350)}" stroke-width="2"/><polygon points="${star(1055, 280, 322)}" stroke-width="1"/><circle cx="1055" cy="280" r="240"/></g>
+    <g fill="none" stroke="#e6c77a" opacity=".42" stroke-width="2.2"><polygon points="${star(1055, 280, 350)}" stroke-width="3.5"/><polygon points="${star(1055, 280, 322)}" stroke-width="2.5"/><circle cx="1055" cy="280" r="240"/></g>
     <rect x="24" y="24" width="1152" height="582" rx="4" fill="none" stroke="#d7b569" stroke-opacity=".55"/>
     <text x="185" y="88" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#fffaf0">Estudiantes del Islam</text>
     <text x="185" y="128" font-family="Arial, sans-serif" font-size="27" letter-spacing="3" fill="#e6c77a">EN MÉXICO</text>
@@ -207,8 +210,8 @@ async function makeCard({ file, title, label, subtitle, colors = palette.Atlas, 
     layers.push(centerLayer(rendered, ART.left, ART.top, ART.width, ART.height));
   } else if (montage.length) {
     for (const [i, p] of montage.entries()) {
-      const rendered = await bookVolume(join(publicDir, p.replace(/^\//, '')), 370, 254);
-      layers.push(centerLayer(rendered, 652 + i * 60, 132 + i * 84, 370, 254));
+      const rendered = await bookVolume(join(publicDir, p.replace(/^\//, '')), 460, 318);
+      layers.push(centerLayer(rendered, 552 + i * 78, 72 + i * 102, 460, 318));
     }
   }
   await sharp(background).composite(layers).jpeg({ quality: 87, mozjpeg: true }).toFile(join(out, file));
