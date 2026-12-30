@@ -41,10 +41,10 @@ export default function handler(req) {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse no aplica next/image */}
-          <img src={LOGO} width={64} height={64} alt="" />
+          <img src={LOGO} width={100} height={100} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 28, color: "#ffffff" }}>Estudiantes del Islam</span>
-            <span style={{ fontSize: 20, color: "#e6c77a", letterSpacing: 4 }}>EN MÉXICO</span>
+            <span style={{ fontSize: 38, fontWeight: 700, color: "#ffffff" }}>Estudiantes del Islam</span>
+            <span style={{ fontSize: 27, color: "#e6c77a", letterSpacing: 4 }}>EN MÉXICO</span>
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export default function handler(req) {
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 24, color: "#c3cbe2" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#ffffff" }}>
           <span>{SITE_URL.replace(/^https?:\/\/(www\.)?/, "")}</span>
           <span style={{ color: "#e6c77a" }}>{numero ? limpiar("Fiqh ẓāhirī · Corán y Sunna") : "Aprende el islam en español"}</span>
         </div>

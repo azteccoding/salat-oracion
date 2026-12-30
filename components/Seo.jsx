@@ -58,7 +58,10 @@ const Seo = ({
   const path = (asPath || "/").split(/[?#]/)[0].replace(/\/$/, "") || "/";
   const url = absoluta(path);
   const imagePath = image || imagenAutomatica(path, title);
-  const img = absoluta(imagePath);
+  // La versión evita reutilizar el archivo anterior cuando se renuevan las tarjetas.
+  const imgUrl = new URL(absoluta(imagePath));
+  if (imagePath.startsWith("/og/") || imagePath.startsWith("/api/og")) imgUrl.searchParams.set("v", "3");
+  const img = imgUrl.href;
   const shareDescription = socialDescription || desc;
   // La imagen general y las de /api/og miden 1200×630; las fotos pueden medir otra cosa
   const tamanoEstandar = imagePath === "/og-image.png" || imagePath.startsWith("/og/") || imagePath.startsWith("/api/og");
