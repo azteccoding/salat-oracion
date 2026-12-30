@@ -92,7 +92,7 @@ export default function JutbaPage({ jutbas }) {
       <Seo
         title="Juṭba del viernes"
         description={`Escucha la juṭba del viernes del ${SHEIJ_JUTBA.nombre} desde ${SHEIJ_JUTBA.lugar}.`}
-        image={SHEIJ_JUTBA.foto}
+        image="/og/jutba.jpg"
         imageAlt={SHEIJ_JUTBA.alt}
         noIndex
       />

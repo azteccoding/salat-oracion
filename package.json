@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "generar-og": "node scripts/generar-og.mjs",
+    "prebuild": "npm run generar-og -- --cache",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

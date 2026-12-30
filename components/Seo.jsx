@@ -7,6 +7,28 @@ const esBorrador = (t = "") => t.includes("✍️");
 
 export const absoluta = (ruta = "/") => (/^https?:\/\//.test(ruta) ? ruta : `${SITE_URL}${ruta.startsWith("/") ? "" : "/"}${ruta}`);
 
+const IMAGENES_POR_RUTA = {
+  "/": "/og-image.png",
+  "/salat": "/og/salat.jpg",
+  "/wudu": "/og/wudu.jpg",
+  "/gusl": "/og/gusl.jpg",
+  "/descargas": "/og/descargas.jpg",
+  "/fataawa-zahiri-fiqh": "/og/fataawa-zahiri-fiqh.jpg",
+  "/noticias": "/og/noticias.jpg",
+  "/nuestra-tariqa": "/og/nuestra-tariqa.jpg",
+  "/nuestro-maulana": "/og/nuestro-maulana.jpg",
+  "/nuestro-sheij": "/og/nuestro-sheij.jpg",
+  "/nuestra-recitacion": "/og/nuestra-recitacion.jpg",
+  "/jutba": "/og/jutba.jpg",
+  "/documental-naza": "/og/documental-naza.jpg",
+  "/imam-ibn-hazm": "/og/imam-ibn-hazm.jpg",
+  "/imam-ibn-hazm/escuela-zahiri": "/og/escuela-zahiri.jpg",
+  "/imam-ibn-hazm/obras": "/og/obras-ibn-hazm.jpg",
+};
+
+const imagenAutomatica = (path, title) => IMAGENES_POR_RUTA[path]
+  || `/api/og?${new URLSearchParams({ t: title || SITE_NAME, tema: path.startsWith('/imam-ibn-hazm/obras/') ? 'Obras de Ibn Hazm' : 'Estudiantes del Islam', v: '2' })}`;
+
 /**
  * Etiquetas para buscadores y redes sociales.
  *   title       Título de la página (se le agrega " · Estudiantes del Islam").
@@ -20,8 +42,9 @@ export const absoluta = (ruta = "/") => (/^https?:\/\//.test(ruta) ? ruta : `${S
 const Seo = ({
   title,
   description = SITE_DESCRIPTION,
-  image = "/og-image.png",
+  image,
   imageAlt,
+  socialDescription,
   type = "website",
   jsonLd,
   noIndex = false,
@@ -32,11 +55,13 @@ const Seo = ({
   const pendiente = pendienteProp || esBorrador(title) || esBorrador(description);
   const desc = esBorrador(description) ? SITE_DESCRIPTION : description;
   const fullTitle = title ? `${title} · ${SITE_SHORT_NAME}` : `${SITE_NAME} · Aprende el islam en español`;
-  const path = (asPath || "/").split(/[?#]/)[0];
+  const path = (asPath || "/").split(/[?#]/)[0].replace(/\/$/, "") || "/";
   const url = absoluta(path);
-  const img = absoluta(image);
+  const imagePath = image || imagenAutomatica(path, title);
+  const img = absoluta(imagePath);
+  const shareDescription = socialDescription || desc;
   // La imagen general y las de /api/og miden 1200×630; las fotos pueden medir otra cosa
-  const tamanoEstandar = image === "/og-image.png" || image.startsWith("/api/og");
+  const tamanoEstandar = imagePath === "/og-image.png" || imagePath.startsWith("/og/") || imagePath.startsWith("/api/og");
   const bloques = [jsonLd].flat().filter(Boolean);
 
   return (
@@ -51,17 +76,20 @@ const Seo = ({
       <meta property="og:locale" content="es_MX" />
       <meta property="og:type" content={type} />
       <meta property="og:title" content={title || SITE_NAME} />
-      <meta property="og:description" content={desc} />
+      <meta property="og:description" content={shareDescription} />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={img} />
+      {img.startsWith("https://") && <meta property="og:image:secure_url" content={img} />}
+      {tamanoEstandar && <meta property="og:image:type" content={imagePath.endsWith(".jpg") ? "image/jpeg" : "image/png"} />}
       {tamanoEstandar && <meta property="og:image:width" content="1200" />}
       {tamanoEstandar && <meta property="og:image:height" content="630" />}
       <meta property="og:image:alt" content={imageAlt || title || SITE_NAME} />
       {publishedTime && <meta property="article:published_time" content={publishedTime} />}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title || SITE_NAME} />
-      <meta name="twitter:description" content={desc} />
+      <meta name="twitter:description" content={shareDescription} />
       <meta name="twitter:image" content={img} />
+      <meta name="twitter:image:alt" content={imageAlt || title || SITE_NAME} />
 
       {bloques.map((b, i) => (
         <script

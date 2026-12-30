@@ -20,7 +20,7 @@ export default function NuestroSheij() {
         title={`${S.titulo}: ${S.nombre}`}
         description={S.resumen}
         type="profile"
-        image={S.fotoPrincipal.src}
+        image="/og/nuestro-sheij.jpg"
         imageAlt={S.fotoPrincipal.alt}
         jsonLd={[
           conContexto({

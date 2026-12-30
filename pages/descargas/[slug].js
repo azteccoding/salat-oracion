@@ -7,7 +7,14 @@ import styles from "@/styles/site/Descargas.module.css";
 export default function Descarga({ item }) {
   return (
     <>
-      <Seo title={item.title} description={item.description} />
+      <Seo
+        title={item.title}
+        description={item.description}
+        socialDescription={`${item.teaser} · PDF gratuito.`}
+        image={`/og/descargas/${encodeURIComponent(item.slug)}.jpg`}
+        imageAlt={`Descarga PDF: ${item.title}`}
+        type="article"
+      />
       <PageHero title={item.title} crumbs={[{ href: "/descargas", label: "Descargas" }, { label: item.title }]}>
         <p>{item.description}</p>
       </PageHero>

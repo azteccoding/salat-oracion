@@ -73,7 +73,7 @@ export default function handler(req) {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 24, color: "#c3cbe2" }}>
           <span>{SITE_URL.replace(/^https?:\/\/(www\.)?/, "")}</span>
-          <span style={{ color: "#e6c77a" }}>{limpiar("Fiqh ẓāhirī · Corán y Sunna")}</span>
+          <span style={{ color: "#e6c77a" }}>{numero ? limpiar("Fiqh ẓāhirī · Corán y Sunna") : "Aprende el islam en español"}</span>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 10, background: "linear-gradient(90deg, #9a6e1c, #e6c77a, #9a6e1c)" }} />
       </div>
