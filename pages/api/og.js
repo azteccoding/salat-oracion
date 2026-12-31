@@ -17,6 +17,14 @@ const limpiar = (s = "", max = 140) => {
   return t.length > max ? `${t.slice(0, max - 1)}…` : t;
 };
 
+function estrella(radio) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const angle = Math.PI * i / 8;
+    const r = i % 2 ? radio * 0.66 : radio;
+    return `${1055 + Math.sin(angle) * r},${280 - Math.cos(angle) * r}`;
+  }).join(" ");
+}
+
 export default function handler(req) {
   const { searchParams } = new URL(req.url);
   const numero = limpiar(searchParams.get("n") || "", 12);
@@ -39,6 +47,15 @@ export default function handler(req) {
           fontFamily: "sans-serif",
         }}
       >
+        {numero && (
+          <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", top: 0, left: 0 }}>
+            <g fill="none" stroke="#e6c77a" opacity="0.32">
+              <polygon points={estrella(350)} strokeWidth="3.5" />
+              <polygon points={estrella(322)} strokeWidth="2.5" />
+              <circle cx="1055" cy="280" r="240" strokeWidth="2.2" />
+            </g>
+          </svg>
+        )}
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse no aplica next/image */}
           <img src={LOGO} width={100} height={100} alt="" />
