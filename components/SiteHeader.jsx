@@ -35,7 +35,9 @@ const SiteHeader = () => {
   const open = menu.at === asPath;
   const closing = open && menu.closing;
 
-  const openMenu = () => {
+  const openMenu = (button) => {
+    const { left, width } = button.getBoundingClientRect();
+    headerRef.current?.style.setProperty("--menu-origin", `${left + width / 2}px`);
     const bottom = headerRef.current?.getBoundingClientRect().bottom ?? 64;
     headerRef.current?.style.setProperty("--menu-top", `${Math.round(bottom)}px`);
     setMenu({ at: asPath, closing: false });
@@ -142,7 +144,7 @@ const SiteHeader = () => {
             className={`${styles.menuBtn} ${open && !closing ? styles.menuBtnOpen : ""}`}
             aria-expanded={open && !closing}
             aria-controls="menu-movil"
-            onClick={() => (open && !closing ? closeMenu() : openMenu())}
+            onClick={(event) => (open && !closing ? closeMenu() : openMenu(event.currentTarget))}
           >
             <Icon name={open && !closing ? "close" : "menu"} size={24} />
             <span className="sr-only">{open && !closing ? "Cerrar menú" : "Abrir menú"}</span>

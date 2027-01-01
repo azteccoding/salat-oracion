@@ -303,7 +303,7 @@
       var(--superficie);
     border-top: 1px solid var(--borde);
     box-shadow: 0 24px 48px -12px rgba(10, 24, 56, 0.45);
-    transform-origin: calc(100% - 42px) 0;
+    transform-origin: var(--menu-origin, calc(100% - 42px)) 0;
     z-index: 40;
   }
   .mobileHidden {
@@ -312,10 +312,10 @@
 
   /* Efecto "genio de la lámpara": sale del botón como humo y toma forma */
   .mobileOpening {
-    animation: genioSale 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: genioSale 0.64s cubic-bezier(.25, .55, .35, 1) both;
   }
   .mobileClosing {
-    animation: genioEntra 0.45s cubic-bezier(0.55, 0, 0.75, 0.2) both;
+    animation: genioEntra 0.48s cubic-bezier(.65, 0, .75, .45) both;
     pointer-events: none;
   }
 
@@ -429,62 +429,38 @@
   }
 }
 
+/* Los dos recorridos comparten contornos con el mismo número de vértices. */
+.mobile {
+  --hilo: polygon(
+    81% 0, 95% 0, 94% 8%, 90% 16%, 82% 24%, 71% 32%, 61% 40%, 55% 48%, 54% 56%, 58% 64%, 65% 72%, 69% 80%, 68% 88%, 60% 96%, 45% 100%,
+    28% 100%, 14% 96%, 6% 88%, 4% 80%, 7% 72%, 15% 64%, 27% 56%, 39% 48%, 50% 40%, 60% 32%, 69% 24%, 76% 16%, 80% 8%
+  );
+  --onda: polygon(
+    76% 0, 97% 0, 94% 8%, 88% 16%, 81% 24%, 76% 32%, 75% 40%, 78% 48%, 85% 56%, 93% 64%, 98% 72%, 99% 80%, 95% 88%, 84% 96%, 66% 100%,
+    30% 100%, 14% 96%, 5% 88%, 1% 80%, 0 72%, 2% 64%, 8% 56%, 18% 48%, 32% 40%, 48% 32%, 61% 24%, 70% 16%, 75% 8%
+  );
+  --panel: polygon(
+    0 0, 100% 0, 100% 8%, 100% 16%, 100% 24%, 100% 32%, 100% 40%, 100% 48%, 100% 56%, 100% 64%, 100% 72%, 100% 80%, 100% 88%, 100% 96%, 100% 100%,
+    0 100%, 0 96%, 0 88%, 0 80%, 0 72%, 0 64%, 0 56%, 0 48%, 0 40%, 0 32%, 0 24%, 0 16%, 0 8%
+  );
+}
+
 @keyframes genioSale {
-  0% {
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(-6px) scale(0.06, 0.02) skewX(-28deg);
-    clip-path: polygon(88% 0, 100% 0, 100% 0, 88% 0);
-  }
-  25% {
-    opacity: 0.7;
-    filter: blur(8px);
-    transform: scale(0.35, 0.3) skewX(-18deg);
-    clip-path: polygon(70% 0, 100% 0, 96% 100%, 40% 100%);
-  }
-  55% {
-    opacity: 1;
-    filter: blur(2px);
-    transform: scale(0.85, 0.9) skewX(4deg);
-    clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  78% {
-    filter: blur(0);
-    transform: scale(1.02, 1.01) skewX(-1deg);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  100% {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
+  0% { opacity: 0; transform: translateY(-24px) scale(.04, .02); clip-path: var(--hilo); }
+  32% { opacity: .85; transform: translateY(-8px) scale(.46, .38); clip-path: var(--hilo); }
+  63% { opacity: 1; transform: scale(.9, .84); clip-path: var(--onda); }
+  100% { opacity: 1; transform: none; clip-path: var(--panel); }
 }
 
 @keyframes genioEntra {
-  0% {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  40% {
-    filter: blur(2px);
-    transform: scale(0.8, 0.85) skewX(6deg);
-    clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  75% {
-    opacity: 0.6;
-    filter: blur(8px);
-    transform: scale(0.3, 0.25) skewX(-18deg);
-    clip-path: polygon(70% 0, 100% 0, 96% 100%, 40% 100%);
-  }
-  100% {
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(-6px) scale(0.04, 0.02) skewX(-28deg);
-    clip-path: polygon(88% 0, 100% 0, 100% 0, 88% 0);
-  }
+  0% { opacity: 1; transform: none; clip-path: var(--panel); }
+  37% { opacity: 1; transform: scale(.9, .84); clip-path: var(--onda); }
+  68% { opacity: .85; transform: translateY(-8px) scale(.46, .38); clip-path: var(--hilo); }
+  100% { opacity: 0; transform: translateY(-24px) scale(.04, .02); clip-path: var(--hilo); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileOpening, .mobileClosing { animation: none; }
 }
 
 @keyframes aparece {
