@@ -9,7 +9,7 @@ import TextoRico from "@/components/noticias/TextoRico";
 import CompartirNoticia from "@/components/noticias/CompartirNoticia";
 import { formatDate } from "@/components/fataawa/format";
 import { FATAAWA_PATH, getTopic } from "@/constants/fataawa";
-import { fataawaPorCodigos, fatwaPorSlug, fatwaUrl, listarFataawa } from "@/lib/fataawa-db";
+import { fataawaPorCodigos, fatwaPorCodigo, fatwaPorSlug, fatwaUrl, listarFataawa } from "@/lib/fataawa-db";
 import { conContexto, organizacion, tienePendientes } from "@/lib/seo";
 import { SITE_URL } from "@/constants/site";
 // Nota: lib/fataawa-db (MongoDB) solo se usa en getStaticPaths/getStaticProps (servidor),
@@ -282,6 +282,11 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }) {
   let fatwa;
   try {
+    if (/^\d+$/.test(params.slug)) {
+      const destino = await fatwaPorCodigo(params.slug);
+      if (!destino) return { notFound: true, revalidate: 60 };
+      return { redirect: { destination: fatwaUrl(destino), permanent: false }, revalidate: 60 };
+    }
     fatwa = await fatwaPorSlug(params.slug);
   } catch (error) {
     console.error("[fatwa] No se pudo leer MongoDB:", error.message);

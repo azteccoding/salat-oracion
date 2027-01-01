@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { FATAAWA_PATH } from "@/constants/fataawa";
 
 // Convierte marcas sencillas dentro del texto de una noticia:
 //   **texto**         → negritas
@@ -21,7 +23,10 @@ const TextoRico = ({ texto = "" }) =>
       );
     const enlace = trozo.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (enlace) {
-      const [, etiqueta, href] = enlace;
+      const [, etiqueta, destino] = enlace;
+      const fatwa = destino.match(/^fatwa:(\d+)$/);
+      const href = fatwa ? FATAAWA_PATH + "/" + fatwa[1] : destino;
+      if (destino.startsWith("fatwa:") && !fatwa) return etiqueta;
       return href.startsWith("/") ? (
         <Link key={i} href={href}>
           {etiqueta}
@@ -32,7 +37,12 @@ const TextoRico = ({ texto = "" }) =>
         </a>
       );
     }
-    return trozo;
+    return trozo.split(/\r?\n(?:[ \t]*\r?\n)+/).map((parte, j) => (
+      <Fragment key={j}>
+        {j > 0 && <><br /><br /></>}
+        {parte}
+      </Fragment>
+    ));
   });
 
 export default TextoRico;

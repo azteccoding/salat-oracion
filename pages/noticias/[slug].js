@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FATAAWA_PATH } from "@/constants/fataawa";
 import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import Seo from "@/components/Seo";
@@ -21,6 +22,15 @@ import ui from "@/styles/site/ui.module.css";
 
 const Bloque = ({ b }) => {
   switch (b.type) {
+    case "link":
+      if (!/^\d+$/.test(String(b.codigo))) return <p>{b.text}</p>;
+      return (
+        <p>
+          <Link href={FATAAWA_PATH + "/" + b.codigo} className={fx.backLink}>
+            {b.text || "Ver fatwa n.º " + b.codigo} <Icon name="arrow" size={18} />
+          </Link>
+        </p>
+      );
     case "h":
       return <h2>{b.text}</h2>;
     case "list":

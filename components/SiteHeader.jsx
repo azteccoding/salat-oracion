@@ -141,7 +141,7 @@ const SiteHeader = () => {
 
           <button
             type="button"
-            className={`${styles.menuBtn} ${open && !closing ? styles.menuBtnOpen : ""}`}
+            className={`${styles.menuBtn} ${closing ? styles.menuClosing : open ? styles.menuBtnOpen : ""}`}
             aria-expanded={open && !closing}
             aria-controls="menu-movil"
             onClick={(event) => (open && !closing ? closeMenu() : openMenu(event.currentTarget))}
