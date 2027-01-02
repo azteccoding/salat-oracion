@@ -8,7 +8,7 @@ import { formatDate } from "@/components/fataawa/format";
 import CompartirNoticia from "@/components/noticias/CompartirNoticia";
 import FotoAmpliable from "@/components/noticias/FotoAmpliable";
 import NoticiaCard from "@/components/noticias/NoticiaCard";
-import TextoRico from "@/components/noticias/TextoRico";
+import TextoRico, { EnlaceExterno } from "@/components/noticias/TextoRico";
 import { NOTICIAS_PATH, getNoticiaTema } from "@/constants/noticias";
 import { SITE_URL } from "@/constants/site";
 import { noticiaPorSlug, relacionadasDe } from "@/lib/noticias-db";
@@ -23,6 +23,9 @@ import ui from "@/styles/site/ui.module.css";
 const Bloque = ({ b }) => {
   switch (b.type) {
     case "link":
+      if (!b.codigo && /^https?:\/\//i.test(b.href) && b.text) {
+        return <p><EnlaceExterno href={b.href}>{b.text}</EnlaceExterno></p>;
+      }
       if (!/^\d+$/.test(String(b.codigo))) return <p>{b.text}</p>;
       return (
         <p>

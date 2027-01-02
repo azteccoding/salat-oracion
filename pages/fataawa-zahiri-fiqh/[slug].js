@@ -5,7 +5,7 @@ import PageHero from "@/components/PageHero";
 import Seo from "@/components/Seo";
 import FataawaAside from "@/components/fataawa/FataawaAside";
 import FatwaCard from "@/components/fataawa/FatwaCard";
-import TextoRico from "@/components/noticias/TextoRico";
+import TextoRico, { EnlaceExterno } from "@/components/noticias/TextoRico";
 import CompartirNoticia from "@/components/noticias/CompartirNoticia";
 import { formatDate } from "@/components/fataawa/format";
 import { FATAAWA_PATH, getTopic } from "@/constants/fataawa";
@@ -58,10 +58,13 @@ const AnswerBlock = ({ block }) => {
           </p>
           {block.translit && <p className={styles.translit}>{block.translit}</p>}
           {block.translation && <p className={styles.translation}>{block.translation}</p>}
-          {block.source && <cite>{block.source}</cite>}
+          {block.source && <cite><TextoRico texto={block.source} /></cite>}
         </figure>
       );
     case "link":
+      if (!block.codigo && /^https?:\/\//i.test(block.href) && block.text) {
+        return <p><EnlaceExterno href={block.href}>{block.text}</EnlaceExterno></p>;
+      }
       // El href ya viene resuelto desde getStaticProps (también cuando se usa { codigo: "3301" })
       return (
         <p>
