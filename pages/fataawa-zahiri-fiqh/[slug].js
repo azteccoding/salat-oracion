@@ -306,7 +306,7 @@ export async function getStaticProps({ params }) {
   ]);
   const yaEstan = new Set([fatwa.slug, ...explicitas.map((f) => f.slug)]);
   const mismoTema = todas.filter((f) => !yaEstan.has(f.slug) && f.topic === fatwa.topic && !f.borrador);
-  const related = [...explicitas, ...mismoTema].slice(0, 4).map(({ slug, number, title, topic, subtopic, date, summary, borrador }) => ({
+  const related = [...explicitas, ...mismoTema].slice(0, 3).map(({ slug, number, title, topic, subtopic, date, summary, borrador }) => ({
     slug,
     number,
     title,
